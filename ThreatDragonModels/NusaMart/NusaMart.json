@@ -833,27 +833,92 @@
               "reasonOutOfScope": "",
               "threats": [
                 {
-                  "id": "2f706c0e-7c7b-423f-bcb1-b3a8e8a5a8db",
+                  "id": "d7b18e35-adbe-4fba-b06f-ecf6ff15d27b",
                   "title": "Pengambilalihan Akun Staf Operasional",
                   "status": "Open",
                   "severity": "High",
                   "type": "Spoofing",
                   "description": "Penyerang berpotensi mengambil alih akun staf operasional dengan menyalahgunakan kredensial login. Risiko ini perlu diperhatikan karena akun staf operasional diketahui belum menggunakan MFA (SEC-04).\n\nLikelihood (L) = 2 (Sedang), karena pengambilalihan akun memerlukan kredensial yang berhasil diperoleh penyerang, tetapi ketiadaan MFA meningkatkan peluang penyalahgunaan akun. Impact (I) = 3 (Tinggi), karena pengambilalihan akun dapat memberikan akses tidak sah terhadap fungsi operasional sistem dan berpotensi mengganggu proses bisnis NusaMart. Risk Score = 2 × 3 = 6 (High).",
-                  "mitigation": "Terapkan Multi-Factor Authentication (MFA) pada seluruh akun staf operasional untuk mengurangi risiko pengambilalihan akun akibat pencurian kredensial. Tambahkan pembatasan percobaan login (rate limiting), pemantauan aktivitas login mencurigakan, dan notifikasi ketika terdeteksi percobaan akses yang tidak biasa.\n\n",
+                  "mitigation": "Terapkan Multi-Factor Authentication (MFA) pada seluruh akun staf operasional untuk mengurangi risiko pengambilalihan akun akibat pencurian kredensial. Tambahkan pembatasan percobaan login (rate limiting), pemantauan aktivitas login mencurigakan, dan notifikasi ketika terdeteksi percobaan akses yang tidak biasa.",
                   "modelType": "STRIDE",
                   "new": false,
-                  "number": 1001,
+                  "number": 1003,
                   "score": "6"
+                },
+                {
+                  "id": "8cf385d7-66cf-4f80-a489-591ca0087ce8",
+                  "title": "Manipulasi Data Pesanan dan Nominal Pembayaran",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Penyerang berpotensi memanipulasi data pesanan, seperti jumlah produk, harga, atau total pembayaran sebelum transaksi diproses. Jika sistem tidak melakukan validasi ulang terhadap data transaksi di sisi server, perubahan tersebut dapat menyebabkan nominal pembayaran tidak sesuai dengan harga dan jumlah produk yang sebenarnya.",
+                  "mitigation": "Melakukan validasi harga, jumlah produk, stok, dan total pembayaran sepenuhnya di sisi server. Sistem tidak boleh mempercayai nilai harga atau total transaksi yang dikirimkan oleh browser pengguna. Selain itu, gunakan mekanisme integritas data transaksi, pencatatan perubahan pesanan, serta verifikasi nominal pembayaran sebelum status pesanan diperbarui.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1004,
+                  "score": "6"
+                },
+                {
+                  "id": "30bb2782-3969-4b2d-b5ac-d618200a2fec",
+                  "title": "Risiko Penyangkalan Aktivitas Transaksi dan Operasional",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Pengguna atau staf operasional berpotensi menyangkal telah melakukan aktivitas tertentu, seperti perubahan data pesanan, pembaruan status transaksi, atau pemrosesan pengiriman. Risiko ini dapat terjadi apabila sistem tidak mencatat aktivitas pengguna secara lengkap, termasuk identitas pelaku, waktu, dan detail tindakan yang dilakukan. Kondisi tersebut dapat menyulitkan proses penelusuran dan pembuktian apabila terjadi perselisihan atau penyalahgunaan sistem.",
+                  "mitigation": "Menerapkan audit logging untuk mencatat seluruh aktivitas penting, seperti login, perubahan data pesanan, pembaruan status pembayaran, dan pemrosesan pengiriman. Setiap catatan harus memuat identitas pengguna, waktu aktivitas, jenis tindakan, dan objek yang diubah. Log harus dilindungi dari perubahan atau penghapusan tanpa izin, serta dilakukan pemantauan dan pencadangan secara berkala.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1005,
+                  "score": "4"
+                },
+                {
+                  "id": "7f295b1d-144e-46b1-94e9-6ad1b13ed328",
+                  "title": "Kebocoran Data Pribadi Pelanggan",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Penyerang berpotensi memperoleh informasi pribadi pelanggan yang tersimpan dalam database NusaMart, seperti data akun, alamat, dan informasi pesanan, melalui akses yang tidak sah. Apabila pengaturan hak akses dan perlindungan data tidak diterapkan dengan baik, informasi tersebut dapat diakses atau diungkapkan kepada pihak yang tidak berwenang sehingga mengancam kerahasiaan data pelanggan.",
+                  "mitigation": "Menerapkan kontrol akses berbasis peran (RBAC) agar pengguna hanya dapat mengakses data sesuai kewenangannya. Melindungi data sensitif menggunakan enkripsi saat disimpan dan dikirimkan, membatasi akses langsung ke database, serta melakukan pemantauan terhadap aktivitas akses data. Informasi pribadi pelanggan juga harus ditampilkan sesuai kebutuhan dan tidak boleh terekspos kepada pengguna lain.\n",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1006,
+                  "score": "6"
+                },
+                {
+                  "id": "c069eea6-172a-4940-8ea0-f2cca754d1b8",
+                  "title": "Gangguan Ketersediaan Layanan NusaMart",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Penyerang berpotensi mengirimkan permintaan dalam jumlah berlebihan ke layanan NusaMart sehingga membebani sumber daya server, seperti CPU, memori, dan koneksi database. Kondisi tersebut dapat menyebabkan waktu respons menjadi lambat, proses checkout terganggu, atau layanan tidak dapat diakses oleh pelanggan yang sah. Risiko ini dapat berdampak pada ketersediaan layanan dan proses transaksi.",
+                  "mitigation": "Menerapkan rate limiting untuk membatasi jumlah permintaan dari pengguna dalam periode tertentu. Menggunakan proteksi terhadap serangan DoS/DDoS melalui Web Application Firewall (WAF), menerapkan timeout dan pembatasan koneksi, serta melakukan pemantauan penggunaan CPU, memori, dan koneksi database. Sistem juga perlu memiliki mekanisme penanganan lonjakan trafik agar layanan tetap tersedia bagi pelanggan yang sah.\n",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1007,
+                  "score": "6"
+                },
+                {
+                  "id": "f77263ee-0442-49ea-a997-cc1a78563770",
+                  "title": "Penyalahgunaan Hak Akses Administrator",
+                  "status": "Open",
+                  "severity": "Critical",
+                  "type": "Elevation of privilege",
+                  "description": "Pengguna dengan hak akses terbatas berpotensi memperoleh atau menyalahgunakan hak akses yang lebih tinggi, seperti hak administrator atau staf operasional. Risiko ini dapat terjadi apabila sistem tidak menerapkan pemeriksaan otorisasi secara konsisten pada setiap proses dan fitur yang diakses. Jika berhasil, penyerang dapat mengakses fungsi administratif, mengubah data produk, melihat informasi pelanggan, atau memanipulasi proses operasional yang seharusnya dibatasi berdasarkan peran pengguna.",
+                  "mitigation": "Menerapkan Role-Based Access Control (RBAC) untuk membatasi akses berdasarkan peran pengguna, seperti pelanggan, staf operasional, dan administrator. Setiap permintaan ke fitur administratif harus divalidasi di sisi server, bukan hanya disembunyikan pada tampilan antarmuka. Terapkan prinsip least privilege, lakukan pemeriksaan otorisasi pada setiap endpoint, serta audit hak akses secara berkala untuk memastikan pengguna hanya memiliki kewenangan yang diperlukan.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1008,
+                  "score": "8"
                 }
               ],
               "hasOpenThreats": true,
               "threatFrequency": {
                 "spoofing": 1,
-                "tampering": 0,
-                "repudiation": 0,
-                "informationDisclosure": 0,
-                "denialOfService": 0,
-                "elevationOfPrivilege": 0
+                "tampering": 1,
+                "repudiation": 1,
+                "informationDisclosure": 1,
+                "denialOfService": 1,
+                "elevationOfPrivilege": 1
               }
             }
           },
@@ -6588,6 +6653,6 @@
     ],
     "diagramTop": 2,
     "reviewer": "",
-    "threatTop": 1001
+    "threatTop": 1008
   }
 }
