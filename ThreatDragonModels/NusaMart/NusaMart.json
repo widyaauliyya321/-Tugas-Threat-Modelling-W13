@@ -936,8 +936,8 @@
                 "text": "2.0 \nKatalog \n& Admin"
               },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               }
             },
@@ -1034,8 +1034,102 @@
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
-              "threats": [],
-              "hasOpenThreats": false
+              "threats": [
+                {
+                  "id": "aaf26758-f24b-45f0-962b-1342a9a9274f",
+                  "title": "Perubahan Harga dan Stok Tanpa Wewenang",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Staf di luar penugasannya, atau penyerang yang memakai sesi staf curian, berpotensi mengubah harga dan stok produk. Akibatnya nominal transaksi dan ketersediaan barang menjadi tidak akurat.\n\nLikelihood = 2 (Sedang): perlu sesi staf, sedangkan hak akses perubahan harga belum terdokumentasi formal.\nImpact = 3 (Tinggi): berdampak langsung pada transaksi dan pendapatan.",
+                  "mitigation": "- Batasi fungsi ubah harga dan stok sesuai role (ASVS v5.0.0-8.2.1).\n- Validasi rentang harga dan stok di server (ASVS v5.0.0-2.2.1).\n- Catat setiap perubahan beserta nilai lama dan baru.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1009,
+                  "score": "6"
+                },
+                {
+                  "id": "e85347df-87af-42d2-bb74-5bfff22d7cab",
+                  "title": "Unggah File Berbahaya sebagai Gambar Produk",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Penyerang dengan akses unggah berpotensi mengirim file berisi skrip atau tipe lain yang disamarkan sebagai gambar produk, lalu file tersebut disimpan di object storage.\n\nLikelihood = 2 (Sedang): perlu akses akun staf.\nImpact = 2 (Sedang): media katalog dan sebagian pengunjung terdampak.",
+                  "mitigation": "- Periksa ekstensi dan isi file (ASVS v5.0.0-5.2.2).\n- Batasi ukuran file (ASVS v5.0.0-5.2.1).\n- Buat nama file di server, jangan memakai nama dari pengguna (ASVS v5.0.0-5.3.2).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1010,
+                  "score": "4"
+                },
+                {
+                  "id": "f5c2923d-d9b8-4705-8d5b-fe3e52f16642",
+                  "title": "Penyangkalan Perubahan Katalog",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Staf berpotensi menyangkal telah mengubah harga, stok, atau deskripsi produk karena tidak ada catatan pelaku dan waktunya.\n\nLikelihood = 2 (Sedang): log perubahan katalog tidak disebut pada SEC-11, dan log hanya disimpan 14 hari (SEC-12).\nImpact = 2 (Sedang): sengketa dan koreksi pada sebagian produk.",
+                  "mitigation": "- Mencatat pelaku, waktu, objek, serta nilai lama dan baru (ASVS v5.0.0-16.2.1).\n- Melindungi log dari perubahan (ASVS v5.0.0-16.4.2).\n- Menetapkan jadwal review log.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1011,
+                  "score": "4"
+                },
+                {
+                  "id": "f23ff03d-53c4-4d92-9ae0-b07f3d32116d",
+                  "title": "Akses Tidak Sah ke Object Storage",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "Pengaturan akses yang terlalu terbuka berpotensi membuat pihak luar dapat melihat daftar atau mengambil file yang tidak seharusnya dipublikasikan.\n\nLikelihood = 2 (Sedang): bergantung pada salah konfigurasi, dan pengaturan akses belum diverifikasi.\nImpact = 2 (Sedang): paparan terbatas pada file di object storage.",
+                  "mitigation": "- Mmeberikan hak akses minimum ke storage (ASVS v5.0.0-13.2.2).\n- Membatasi akses ke kredensial storage (ASVS v5.0.0-13.3.2).\n- Nonaktifkan akses daftar file untuk publik.on for this threat or a reason if status is N/A",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1012,
+                  "score": "4"
+                },
+                {
+                  "id": "89f8fe55-810d-417d-8b64-4c171ceb4660",
+                  "title": "Pembanjiran Request Katalog Publik",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Bot berpotensi memanggil katalog secara terus-menerus sehingga server dan database terbebani. Karena database dipakai bersama, proses checkout juga dapat terganggu.\n\nLikelihood = 2 (Sedang): endpoint publik tanpa login, dan rate limit tidak tercantum pada baseline.\nImpact = 3 (Tinggi): seluruh layanan penjualan dapat terganggu.",
+                  "mitigation": "- Menerapkan rate limiting per klien (ASVS v5.0.0-2.4.1).\n- Menggunakan caching dan pagination pada katalog.\n- Memantau lonjakan request dan koneksi database.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1013,
+                  "score": "6"
+                },
+                {
+                  "id": "07c31a3d-5588-4b37-a54b-fade799c7b77",
+                  "title": "Staf Mengakses Fungsi Administrator",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Staf operasional berpotensi memanggil endpoint konfigurasi atau pengelolaan akun yang khusus untuk administrator.\n\nLikelihood = 2 (Sedang): perlu akun staf, dan review akses belum terjadwal (SEC-06).\nImpact = 3 (Tinggi): akun dan konfigurasi sistem dapat dikuasai.",
+                  "mitigation": "- Memeriksa izin setiap fungsi (ASVS v5.0.0-8.2.1).\n- Menerapkan pemeriksaan di server (ASVS v5.0.0-8.3.1).\n- Meninjau hak akses staf secara berkala.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1014,
+                  "score": "6"
+                }
+              ],
+              "hasOpenThreats": true,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 2,
+                "repudiation": 1,
+                "informationDisclosure": 1,
+                "denialOfService": 1,
+                "elevationOfPrivilege": 1
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
             }
           },
           {
@@ -6653,6 +6747,6 @@
     ],
     "diagramTop": 2,
     "reviewer": "",
-    "threatTop": 1008
+    "threatTop": 1014
   }
 }
