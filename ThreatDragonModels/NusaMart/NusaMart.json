@@ -1,7 +1,7 @@
 {
   "version": "2.6.2",
   "summary": {
-    "title": "NusaMart | DFD Level 1 & Level 2 | STRIDE",
+    "title": "NusaMart",
     "owner": "Evaluasi Studi Kasus NusaMart",
     "description": "Berdasarkan Dokumen 2 studi kasus fiktif NusaMart. Fakta kasus dipisahkan dari inferensi proses logis. Kondisi belum diverifikasi bukan temuan kerentanan. Level 2 mendekomposisi proses 3.0 Checkout dan Pembayaran. Model diagram-only: no threats.",
     "id": "05f9c248-1dc9-4db4-a2d8-db0e1d5f065f"
@@ -733,8 +733,8 @@
                 "text": "1.0 \nAkun \n& Sesi"
               },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               }
             },
@@ -831,8 +831,30 @@
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
-              "threats": [],
-              "hasOpenThreats": false
+              "threats": [
+                {
+                  "id": "2f706c0e-7c7b-423f-bcb1-b3a8e8a5a8db",
+                  "title": "Pengambilalihan Akun Staf Operasional",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "Penyerang berpotensi mengambil alih akun staf operasional dengan menyalahgunakan kredensial login. Risiko ini perlu diperhatikan karena akun staf operasional diketahui belum menggunakan MFA (SEC-04).\n\nLikelihood (L) = 2 (Sedang), karena pengambilalihan akun memerlukan kredensial yang berhasil diperoleh penyerang, tetapi ketiadaan MFA meningkatkan peluang penyalahgunaan akun. Impact (I) = 3 (Tinggi), karena pengambilalihan akun dapat memberikan akses tidak sah terhadap fungsi operasional sistem dan berpotensi mengganggu proses bisnis NusaMart. Risk Score = 2 × 3 = 6 (High).",
+                  "mitigation": "Terapkan Multi-Factor Authentication (MFA) pada seluruh akun staf operasional untuk mengurangi risiko pengambilalihan akun akibat pencurian kredensial. Tambahkan pembatasan percobaan login (rate limiting), pemantauan aktivitas login mencurigakan, dan notifikasi ketika terdeteksi percobaan akses yang tidak biasa.\n\n",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1001,
+                  "score": "6"
+                }
+              ],
+              "hasOpenThreats": true,
+              "threatFrequency": {
+                "spoofing": 1,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
             }
           },
           {
@@ -6566,6 +6588,6 @@
     ],
     "diagramTop": 2,
     "reviewer": "",
-    "threatTop": 1000
+    "threatTop": 1001
   }
 }
