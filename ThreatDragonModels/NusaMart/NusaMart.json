@@ -1123,13 +1123,6 @@
                 "denialOfService": 1,
                 "elevationOfPrivilege": 1
               }
-            },
-            "tools": {
-              "items": [
-                "boundary",
-                "button-remove"
-              ],
-              "name": null
             }
           },
           {
@@ -1146,8 +1139,8 @@
                 "text": "3.0 \nCheckout & \nPembayaran"
               },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               }
             },
@@ -1244,8 +1237,95 @@
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
-              "threats": [],
-              "hasOpenThreats": false
+              "threats": [
+                {
+                  "id": "d9ff8e4e-1cb0-4a40-8aa0-655915b575cf",
+                  "title": "Webhook Pembayaran Palsu",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "Penyerang berpotensi menyamar sebagai payment gateway dan mengirim webhook berstatus lunas untuk pesanan yang belum dibayar.\n\nLikelihood = 2 (Sedang): endpoint bersifat publik, tetapi perlu referensi order, dan autentikasi webhook belum diverifikasi.\nImpact = 3 (Tinggi): barang dapat terkirim tanpa pembayaran.",
+                  "mitigation": "- Melakukan verifikasi tanda tangan pada setiap webhook (ASVS v5.0.0-4.1.5).\n- Menyimpan webhook secret di secrets manager (ASVS v5.0.0-13.3.1).\n- Mencocokan nominal dan referensi order sebelum status diubah.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1016,
+                  "score": "6"
+                },
+                {
+                  "id": "8d37d130-d031-430d-9411-e5d975e46c9a",
+                  "title": "Manipulasi Data Pesanan dan Nominal Pembayaran",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Penyerang berpotensi mengubah jumlah produk, harga, atau total pembayaran pada request checkout. Jika server memercayai nilai dari browser, nominal yang dibayar tidak sesuai dengan harga sebenarnya.\n\nLikelihood = 2 (Sedang): perlu memodifikasi request, sedangkan kontrol perhitungan di server belum diverifikasi.\nImpact = 3 (Tinggi): menyebabkan kerugian finansial langsung.",
+                  "mitigation": "- Melakukan validasi di server (ASVS v5.0.0-2.2.2).\n- Memeriksa kewajaran kombinasi produk, jumlah, dan total (ASVS v5.0.0-2.2.3).\n- Hitung ulang total dari harga di database.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1017,
+                  "score": "6"
+                },
+                {
+                  "id": "190a60b6-fc86-4f38-8c70-31bf1e98e148",
+                  "title": "Penyangkalan Status Pembayaran",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Pelanggan atau staf berpotensi menyangkal pembayaran atau perubahan status karena asal dan waktu perubahan tidak dapat dibuktikan.\n\nLikelihood = 2 (Sedang): status order dicatat (SEC-11), tetapi log hanya disimpan 14 hari (SEC-12).\nImpact = 2 (Sedang): sebagian pesanan perlu rekonsiliasi manual.",
+                  "mitigation": "- Mencatat referensi gateway, waktu, sumber, status lama, dan status baru (ASVS v5.0.0-16.2.1).\n- Melindungi log dari perubahan (ASVS v5.0.0-16.4.2).\n- Melakukan rekonsiliasi berkala dengan data payment gateway.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1018,
+                  "score": "4"
+                },
+                {
+                  "id": "b8633723-0804-4390-a222-20a95621a226",
+                  "title": "Kebocoran API Key dan Webhook Secret",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "API key atau webhook secret berpotensi terbaca dari source code, file konfigurasi, atau log, lalu dipakai untuk memalsukan transaksi.\n\nLikelihood = 2 (Sedang): perlu akses internal, dan pengelolaan secret belum diverifikasi.\nImpact = 3 (Tinggi): integritas seluruh transaksi terancam.",
+                  "mitigation": "- Menggunakan secrets manager, jangan simpan di source code (ASVS v5.0.0-13.3.1).\n- Membatasi akses secret seminimal mungkin (ASVS v5.0.0-13.3.2).\n- Melakukan rotasi secret secara berkala.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1019,
+                  "score": "6"
+                },
+                {
+                  "id": "4658aa64-7ac6-4e94-b9a5-e689303a79ab",
+                  "title": "Pembanjiran Request Checkout",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Bot berpotensi membuat banyak pesanan Pending Payment sehingga stok, CPU, dan koneksi database terkuras.\n\nLikelihood = 2 (Sedang): perlu otomatisasi, dan pembatasan checkout tidak tercantum pada baseline.\nImpact = 3 (Tinggi): penjualan terhenti, terutama saat promosi.",
+                  "mitigation": "- Menerapkan rate limiting pada checkout (ASVS v5.0.0-2.4.1).\n- Membatasi jumlah pesanan tertunda per akun (ASVS v5.0.0-2.3.2).\n- Mebatalkan otomatis pesanan yang melewati batas waktu bayar.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1020,
+                  "score": "6"
+                },
+                {
+                  "id": "3e54bddb-934e-4e07-89f4-9bfd87f669f1",
+                  "title": "Perubahan Status Pembayaran Tanpa Wewenang",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Pelanggan atau staf berpotensi memanggil fungsi ubah status pembayaran atau refund yang berada di luar kewenangannya.\n\nLikelihood = 2 (Sedang): matriks hak akses untuk status pembayaran dan refund belum formal.\nImpact = 3 (Tinggi): pesanan dapat ditandai lunas atau dana dikembalikan tanpa persetujuan.",
+                  "mitigation": "- Memeriksa izin pada setiap fungsi (ASVS v5.0.0-8.2.1).\n- Menerapkn otorisasi di server (ASVS v5.0.0-8.3.1).\n- Melakukan dokumentasi role yang boleh melakukan refund.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1021,
+                  "score": "6"
+                }
+              ],
+              "hasOpenThreats": true,
+              "threatFrequency": {
+                "spoofing": 1,
+                "tampering": 1,
+                "repudiation": 1,
+                "informationDisclosure": 1,
+                "denialOfService": 1,
+                "elevationOfPrivilege": 1
+              }
             }
           },
           {
@@ -1262,8 +1342,8 @@
                 "text": "4.0 \nPemrosesan \nPengiriman"
               },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               }
             },
@@ -1360,8 +1440,95 @@
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
-              "threats": [],
-              "hasOpenThreats": false
+              "threats": [
+                {
+                  "id": "56f24e78-a876-4469-ae28-ca6929d7e6d5",
+                  "title": "Pemalsuan Respons Penyedia Ekspedisi",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Spoofing",
+                  "description": "Penyerang berpotensi menyamar sebagai API ekspedisi dan mengirim nomor resi atau status pengiriman palsu kepada sistem NusaMart.\n\nLikelihood = 1 (Rendah): perlu menguasai jalur komunikasi atau kredensial integrasi.\nImpact = 2 (Sedang): status pada sebagian pesanan menjadi salah.",
+                  "mitigation": "- Melakukan validasi sertifikat TLS penyedia (ASVS v5.0.0-12.3.2).\n- Autentikasi komunikasi antar layanan (ASVS v5.0.0-13.2.1).\n- Cocokkan nomor resi dengan pesanan yang benar.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1022,
+                  "score": "2"
+                },
+                {
+                  "id": "31cfd59c-9d70-4323-8401-777ab435b1f9",
+                  "title": "Perubahan Alamat Penerima atau Nomor Resi",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Akun staf yang disalahgunakan berpotensi mengubah alamat penerima atau nomor resi setelah pesanan dibayar, sehingga paket salah kirim.\n\nLikelihood = 2 (Sedang): perlu akun staf, dan staf belum menggunakan MFA (SEC-04).\nImpact = 2 (Sedang): sebagian pelanggan terdampak.",
+                  "mitigation": "- Membatasi field yang dapat diubah staf (ASVS v5.0.0-8.2.3).\n- Kunci alamat setelah pengiriman diproses (ASVS v5.0.0-2.3.1).\n- Mencatat setiap perubahan alamat dan resi.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1023,
+                  "score": "4"
+                },
+                {
+                  "id": "35b47c13-5cb2-4653-9408-8137806fdd2f",
+                  "title": "Penyangkalan Pemrosesan Pengiriman",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Staf berpotensi menyangkal telah memproses atau mengubah pengiriman karena tindakannya tidak dapat ditelusuri.\n\nLikelihood = 2 (Sedang): yang diketahui dicatat adalah perubahan status order (SEC-11), dan log hanya disimpan 14 hari (SEC-12).\nImpact = 2 (Sedang): sengketa pada sebagian pesanan.",
+                  "mitigation": "- Mencatat pelaku, waktu, dan tindakan pengiriman (ASVS v5.0.0-16.2.1).\n- Lindungi log dari perubahan (ASVS v5.0.0-16.4.2).\n- Tetapkan jadwal review log.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1024,
+                  "score": "4"
+                },
+                {
+                  "id": "32eddd8d-c816-4932-8410-70d030726a03",
+                  "title": "Paparan Data Penerima",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "Nama, nomor telepon, dan alamat penerima berpotensi terpapar melalui log atau pengiriman data berlebihan ke pihak luar.\n\nLikelihood = 2 (Sedang): perlu akses ke log atau integrasi, dan klasifikasi data belum tersedia.\nImpact = 2 (Sedang): data sebagian pelanggan terpapar.",
+                  "mitigation": "- Hanya mengirim data yang diperlukan (ASVS v5.0.0-14.2.6).\n- Samarkan data pribadi pada log (ASVS v5.0.0-16.2.5).\n- Tetapkan ketentuan perlindungan data dengan penyedia ekspedisi.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1025,
+                  "score": "4"
+                },
+                {
+                  "id": "ece20461-8d54-4a75-870d-783def2dfb6b",
+                  "title": "Gangguan Layanan API Ekspedisi",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "API ekspedisi yang tidak tersedia atau membatasi permintaan berpotensi membuat pengiriman menumpuk dan terlambat.\n\nLikelihood = 2 (Sedang): bergantung pada layanan luar yang tidak dikendalikan NusaMart.\nImpact = 2 (Sedang): proses pengiriman tertunda, sedangkan checkout tetap berjalan.",
+                  "mitigation": "- Menjaga status pesanan tetap konsisten saat panggilan gagal (ASVS v5.0.0-2.3.3).\n- Menggunakan antrean dan pengiriman ulang otomatis.\n- Atur timeout dan pantau kegagalan API.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1026,
+                  "score": "4"
+                },
+                {
+                  "id": "714a7841-0ece-41dc-a699-13b8e00c4528",
+                  "title": "Pemrosesan Pengiriman Tanpa Wewenang",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Pelanggan atau pihak tidak berwenang berpotensi memanggil endpoint pemrosesan pengiriman secara langsung.\n\nLikelihood = 2 (Sedang): otorisasi pada seluruh endpoint belum diverifikasi.\nImpact = 3 (Tinggi): pesanan dapat dikirim tanpa persetujuan staf, termasuk yang belum sah.",
+                  "mitigation": "- Memeriksa izin setiap fungsi (ASVS v5.0.0-8.2.1).\n- Menerapkan otorisasi di server (ASVS v5.0.0-8.3.1).\n- Proses hanya pesanan berstatus sudah dibayar (ASVS v5.0.0-2.3.1).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1027,
+                  "score": "6"
+                }
+              ],
+              "hasOpenThreats": true,
+              "threatFrequency": {
+                "spoofing": 1,
+                "tampering": 1,
+                "repudiation": 1,
+                "informationDisclosure": 1,
+                "denialOfService": 1,
+                "elevationOfPrivilege": 1
+              }
             }
           },
           {
@@ -6747,6 +6914,6 @@
     ],
     "diagramTop": 2,
     "reviewer": "",
-    "threatTop": 1014
+    "threatTop": 1027
   }
 }
