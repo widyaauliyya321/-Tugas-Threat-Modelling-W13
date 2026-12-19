@@ -1,7 +1,7 @@
 {
   "version": "2.6.2",
   "summary": {
-    "title": "NusaMart | DFD Level 1 & Level 2 | STRIDE",
+    "title": "NusaMart",
     "owner": "Evaluasi Studi Kasus NusaMart",
     "description": "Berdasarkan Dokumen 2 studi kasus fiktif NusaMart. Fakta kasus dipisahkan dari inferensi proses logis. Kondisi belum diverifikasi bukan temuan kerentanan. Level 2 mendekomposisi proses 3.0 Checkout dan Pembayaran. Model diagram-only: no threats.",
     "id": "05f9c248-1dc9-4db4-a2d8-db0e1d5f065f"
@@ -733,8 +733,8 @@
                 "text": "1.0 \nAkun \n& Sesi"
               },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               }
             },
@@ -831,8 +831,95 @@
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
-              "threats": [],
-              "hasOpenThreats": false
+              "threats": [
+                {
+                  "id": "d7b18e35-adbe-4fba-b06f-ecf6ff15d27b",
+                  "title": "Pengambilalihan Akun Staf Operasional",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "Penyerang berpotensi mengambil alih akun staf operasional dengan password yang diperoleh lewat phishing, tebakan, atau pemakaian ulang password yang pernah bocor. Karena akun staf belum menggunakan MFA (SEC-04), password saja sudah cukup untuk masuk ke dashboard. Penyerang kemudian dapat bertindak sebagai staf yang sah, sehingga aktivitasnya sulit dibedakan dari aktivitas normal.\n\nLikelihood = 2 (Sedang): penyerang harus lebih dulu memperoleh password staf yang valid.\nImpact = 3 (Tinggi): data katalog, stok, pesanan, dan informasi pelanggan dapat disalahgunakan.",
+                  "mitigation": "- Mewajibkan MFA untuk seluruh akun staf operasional (ASVS v5.0.0-6.3.3).\n- Membatasi percobaan login untuk mencegah brute force dan credential stuffing (ASVS v5.0.0-6.3.1).\n- Menolak password yang umum digunakan saat pembuatan atau penggantian password (ASVS v5.0.0-6.2.4).\n- Mencabut seluruh sesi aktif ketika akun staf dinonaktifkan (ASVS v5.0.0-7.4.2).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1003,
+                  "score": "6"
+                },
+                {
+                  "id": "8cf385d7-66cf-4f80-a489-591ca0087ce8",
+                  "title": "Manipulasi Data Profil dan Peran Akun",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Pengguna yang sudah login berpotensi mengubah request pembaruan profil dengan menambahkan field yang tidak seharusnya dapat diubah, seperti role atau ID pemilik akun. Jika server menerima seluruh field tanpa penyaringan, data akun dapat berubah di luar kewenangan pengguna, termasuk perannya di dalam sistem.\n\nLikelihood = 2 (Sedang): perlu akun dan request yang dimodifikasi, sedangkan otorisasi server-side belum diverifikasi.\nImpact = 3 (Tinggi): integritas data akun rusak dan hak akses dapat berubah.",
+                  "mitigation": "- Hanya menerima field profil yang secara eksplisit diizinkan untuk diubah (ASVS v5.0.0-8.2.3).\n- Melakukan validasi input di server, bukan hanya di browser (ASVS v5.0.0-2.2.2).\n- Meminta autentikasi ulang sebelum mengubah data sensitif seperti email atau nomor telepon (ASVS v5.0.0-7.5.1).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1004,
+                  "score": "6"
+                },
+                {
+                  "id": "30bb2782-3969-4b2d-b5ac-d618200a2fec",
+                  "title": "Penyangkalan Aktivitas Akun",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Pelanggan atau staf berpotensi menyangkal bahwa mereka pernah login, mengubah profil, atau mengganti alamat. Tanpa catatan yang lengkap mengenai pelaku, waktu, sumber akses, dan tindakan yang dilakukan, tim IT akan kesulitan membuktikan kejadian sebenarnya ketika terjadi perselisihan atau penyalahgunaan akun.\n\nLikelihood = 2 (Sedang): yang diketahui dicatat baru login gagal (SEC-11), log hanya disimpan 14 hari (SEC-12), dan belum ada prosedur review log (SEC-14).\nImpact = 2 (Sedang): penyelidikan pada sebagian akun terhambat.",
+                  "mitigation": "- Mencatat seluruh autentikasi, baik berhasil maupun gagal (ASVS v5.0.0-16.3.1).\n- Menyertakan identitas, waktu, sumber akses, dan jenis tindakan pada setiap log (ASVS v5.0.0-16.2.1).\n- Melindungi log dari akses dan perubahan tanpa izin (ASVS v5.0.0-16.4.2).\n- Melakukan perpanjangan masa simpan log dan tetapkan jadwal review berkala.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1005,
+                  "score": "4"
+                },
+                {
+                  "id": "7f295b1d-144e-46b1-94e9-6ad1b13ed328",
+                  "title": "Kebocoran Data Pribadi Pelanggan",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Pengguna yang sudah login berpotensi mengganti ID akun atau ID pesanan pada request untuk melihat profil, alamat, dan riwayat pesanan pelanggan lain. Hal ini dapat terjadi jika server hanya memeriksa apakah pengguna sudah login, tetapi tidak memeriksa apakah data yang diminta memang miliknya.\n\nLikelihood = 2 (Sedang): cukup memiliki akun, sedangkan pemeriksaan akses antar pelanggan belum diverifikasi.\nImpact = 3 (Tinggi): data pribadi dari sekitar 12.000 akun berisiko terpapar.",
+                  "mitigation": "- Melakukan pemeriksaan kepemilikan data pada setiap request (ASVS v5.0.0-8.2.2).\n- Menerapkan aturan otorisasi di server, bukan di sisi browser (ASVS v5.0.0-8.3.1).\n- Hanya mengirim data yang benar-benar diperlukan pada response (ASVS v5.0.0-14.2.6).\n- Mencatat percobaan akses yang ditolak (ASVS v5.0.0-16.3.2).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1006,
+                  "score": "6"
+                },
+                {
+                  "id": "c069eea6-172a-4940-8ea0-f2cca754d1b8",
+                  "title": "Gangguan Layanan Login dan Registrasi",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Penyerang berpotensi mengirim permintaan login atau registrasi secara massal menggunakan bot. Proses verifikasi password dan penyimpanan akun baru membebani CPU serta koneksi database, sehingga respons menjadi lambat atau layanan tidak dapat diakses oleh pelanggan yang sah, terutama saat kampanye promosi.\n\nLikelihood = 2 (Sedang): perlu alat otomatis, dan pembatasan request tidak tercantum pada baseline.\nImpact = 3 (Tinggi): hanya ada satu lingkungan produksi, sehingga seluruh layanan termasuk checkout dapat terganggu.",
+                  "mitigation": "- Menerapkan rate limiting dan anti-otomasi pada endpoint login dan registrasi (ASVS v5.0.0-2.4.1).\n- Memastikan pembatasan login tidak dapat disalahgunakan untuk mengunci akun pengguna lain (ASVS v5.0.0-6.3.1).\n- Mengatur timeout dan batas koneksi pada Nginx.\n- Menambahkan peringatan untuk lonjakan request, tidak hanya memantau CPU dan memori (SEC-13).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1007,
+                  "score": "6"
+                },
+                {
+                  "id": "f77263ee-0442-49ea-a997-cc1a78563770",
+                  "title": "Penyalahgunaan Hak Akses Administrator",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Pelanggan atau staf operasional berpotensi memanggil endpoint khusus administrator secara langsung, misalnya untuk mengelola akun staf atau konfigurasi sistem. Menyembunyikan menu di antarmuka tidak cukup, karena request tetap dapat dikirim ke server jika izin tidak diperiksa.\n\nLikelihood = 2 (Sedang): role sudah dibedakan (SEC-05), tetapi otorisasi di seluruh endpoint belum diverifikasi.\nImpact = 3 (Tinggi): kendali administratif, data pelanggan, dan proses operasional dapat dikuasai.",
+                  "mitigation": "Menerapkan Role-Based Access Control (RBAC) untuk membatasi akses berdasarkan peran pengguna, seperti pelanggan, staf operasional, dan administrator. Setiap permintaan ke fitur administratif harus divalidasi di sisi server, bukan hanya disembunyikan pada tampilan antarmuka. Terapkan prinsip least privilege, lakukan pemeriksaan otorisasi pada setiap endpoint, serta audit hak akses secara berkala untuk memastikan pengguna hanya memiliki kewenangan yang diperlukan.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1008,
+                  "score": "6"
+                }
+              ],
+              "hasOpenThreats": true,
+              "threatFrequency": {
+                "spoofing": 2,
+                "tampering": 3,
+                "repudiation": 2,
+                "informationDisclosure": 2,
+                "denialOfService": 2,
+                "elevationOfPrivilege": 2
+              }
             }
           },
           {
@@ -849,8 +936,8 @@
                 "text": "2.0 \nKatalog \n& Admin"
               },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               }
             },
@@ -947,8 +1034,95 @@
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
-              "threats": [],
-              "hasOpenThreats": false
+              "threats": [
+                {
+                  "id": "aaf26758-f24b-45f0-962b-1342a9a9274f",
+                  "title": "Perubahan Harga dan Stok Tanpa Wewenang",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Staf di luar penugasannya, atau penyerang yang memakai sesi staf curian, berpotensi mengubah harga dan stok produk. Akibatnya nominal transaksi dan ketersediaan barang menjadi tidak akurat.\n\nLikelihood = 2 (Sedang): perlu sesi staf, sedangkan hak akses perubahan harga belum terdokumentasi formal.\nImpact = 3 (Tinggi): berdampak langsung pada transaksi dan pendapatan.",
+                  "mitigation": "- Batasi fungsi ubah harga dan stok sesuai role (ASVS v5.0.0-8.2.1).\n- Validasi rentang harga dan stok di server (ASVS v5.0.0-2.2.1).\n- Catat setiap perubahan beserta nilai lama dan baru.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1009,
+                  "score": "6"
+                },
+                {
+                  "id": "e85347df-87af-42d2-bb74-5bfff22d7cab",
+                  "title": "Unggah File Berbahaya sebagai Gambar Produk",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Penyerang dengan akses unggah berpotensi mengirim file berisi skrip atau tipe lain yang disamarkan sebagai gambar produk, lalu file tersebut disimpan di object storage.\n\nLikelihood = 2 (Sedang): perlu akses akun staf.\nImpact = 2 (Sedang): media katalog dan sebagian pengunjung terdampak.",
+                  "mitigation": "- Periksa ekstensi dan isi file (ASVS v5.0.0-5.2.2).\n- Batasi ukuran file (ASVS v5.0.0-5.2.1).\n- Buat nama file di server, jangan memakai nama dari pengguna (ASVS v5.0.0-5.3.2).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1010,
+                  "score": "4"
+                },
+                {
+                  "id": "f5c2923d-d9b8-4705-8d5b-fe3e52f16642",
+                  "title": "Penyangkalan Perubahan Katalog",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Staf berpotensi menyangkal telah mengubah harga, stok, atau deskripsi produk karena tidak ada catatan pelaku dan waktunya.\n\nLikelihood = 2 (Sedang): log perubahan katalog tidak disebut pada SEC-11, dan log hanya disimpan 14 hari (SEC-12).\nImpact = 2 (Sedang): sengketa dan koreksi pada sebagian produk.",
+                  "mitigation": "- Mencatat pelaku, waktu, objek, serta nilai lama dan baru (ASVS v5.0.0-16.2.1).\n- Melindungi log dari perubahan (ASVS v5.0.0-16.4.2).\n- Menetapkan jadwal review log.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1011,
+                  "score": "4"
+                },
+                {
+                  "id": "f23ff03d-53c4-4d92-9ae0-b07f3d32116d",
+                  "title": "Akses Tidak Sah ke Object Storage",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "Pengaturan akses yang terlalu terbuka berpotensi membuat pihak luar dapat melihat daftar atau mengambil file yang tidak seharusnya dipublikasikan.\n\nLikelihood = 2 (Sedang): bergantung pada salah konfigurasi, dan pengaturan akses belum diverifikasi.\nImpact = 2 (Sedang): paparan terbatas pada file di object storage.",
+                  "mitigation": "- Mmeberikan hak akses minimum ke storage (ASVS v5.0.0-13.2.2).\n- Membatasi akses ke kredensial storage (ASVS v5.0.0-13.3.2).\n- Nonaktifkan akses daftar file untuk publik.on for this threat or a reason if status is N/A",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1012,
+                  "score": "4"
+                },
+                {
+                  "id": "89f8fe55-810d-417d-8b64-4c171ceb4660",
+                  "title": "Pembanjiran Request Katalog Publik",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Bot berpotensi memanggil katalog secara terus-menerus sehingga server dan database terbebani. Karena database dipakai bersama, proses checkout juga dapat terganggu.\n\nLikelihood = 2 (Sedang): endpoint publik tanpa login, dan rate limit tidak tercantum pada baseline.\nImpact = 3 (Tinggi): seluruh layanan penjualan dapat terganggu.",
+                  "mitigation": "- Menerapkan rate limiting per klien (ASVS v5.0.0-2.4.1).\n- Menggunakan caching dan pagination pada katalog.\n- Memantau lonjakan request dan koneksi database.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1013,
+                  "score": "6"
+                },
+                {
+                  "id": "07c31a3d-5588-4b37-a54b-fade799c7b77",
+                  "title": "Staf Mengakses Fungsi Administrator",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Staf operasional berpotensi memanggil endpoint konfigurasi atau pengelolaan akun yang khusus untuk administrator.\n\nLikelihood = 2 (Sedang): perlu akun staf, dan review akses belum terjadwal (SEC-06).\nImpact = 3 (Tinggi): akun dan konfigurasi sistem dapat dikuasai.",
+                  "mitigation": "- Memeriksa izin setiap fungsi (ASVS v5.0.0-8.2.1).\n- Menerapkan pemeriksaan di server (ASVS v5.0.0-8.3.1).\n- Meninjau hak akses staf secara berkala.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1014,
+                  "score": "6"
+                }
+              ],
+              "hasOpenThreats": true,
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 2,
+                "repudiation": 1,
+                "informationDisclosure": 1,
+                "denialOfService": 1,
+                "elevationOfPrivilege": 1
+              }
             }
           },
           {
@@ -965,8 +1139,8 @@
                 "text": "3.0 \nCheckout & \nPembayaran"
               },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               }
             },
@@ -1063,8 +1237,95 @@
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
-              "threats": [],
-              "hasOpenThreats": false
+              "threats": [
+                {
+                  "id": "d9ff8e4e-1cb0-4a40-8aa0-655915b575cf",
+                  "title": "Webhook Pembayaran Palsu",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "Penyerang berpotensi menyamar sebagai payment gateway dan mengirim webhook berstatus lunas untuk pesanan yang belum dibayar.\n\nLikelihood = 2 (Sedang): endpoint bersifat publik, tetapi perlu referensi order, dan autentikasi webhook belum diverifikasi.\nImpact = 3 (Tinggi): barang dapat terkirim tanpa pembayaran.",
+                  "mitigation": "- Melakukan verifikasi tanda tangan pada setiap webhook (ASVS v5.0.0-4.1.5).\n- Menyimpan webhook secret di secrets manager (ASVS v5.0.0-13.3.1).\n- Mencocokan nominal dan referensi order sebelum status diubah.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1016,
+                  "score": "6"
+                },
+                {
+                  "id": "8d37d130-d031-430d-9411-e5d975e46c9a",
+                  "title": "Manipulasi Data Pesanan dan Nominal Pembayaran",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Penyerang berpotensi mengubah jumlah produk, harga, atau total pembayaran pada request checkout. Jika server memercayai nilai dari browser, nominal yang dibayar tidak sesuai dengan harga sebenarnya.\n\nLikelihood = 2 (Sedang): perlu memodifikasi request, sedangkan kontrol perhitungan di server belum diverifikasi.\nImpact = 3 (Tinggi): menyebabkan kerugian finansial langsung.",
+                  "mitigation": "- Melakukan validasi di server (ASVS v5.0.0-2.2.2).\n- Memeriksa kewajaran kombinasi produk, jumlah, dan total (ASVS v5.0.0-2.2.3).\n- Hitung ulang total dari harga di database.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1017,
+                  "score": "6"
+                },
+                {
+                  "id": "190a60b6-fc86-4f38-8c70-31bf1e98e148",
+                  "title": "Penyangkalan Status Pembayaran",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Pelanggan atau staf berpotensi menyangkal pembayaran atau perubahan status karena asal dan waktu perubahan tidak dapat dibuktikan.\n\nLikelihood = 2 (Sedang): status order dicatat (SEC-11), tetapi log hanya disimpan 14 hari (SEC-12).\nImpact = 2 (Sedang): sebagian pesanan perlu rekonsiliasi manual.",
+                  "mitigation": "- Mencatat referensi gateway, waktu, sumber, status lama, dan status baru (ASVS v5.0.0-16.2.1).\n- Melindungi log dari perubahan (ASVS v5.0.0-16.4.2).\n- Melakukan rekonsiliasi berkala dengan data payment gateway.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1018,
+                  "score": "4"
+                },
+                {
+                  "id": "b8633723-0804-4390-a222-20a95621a226",
+                  "title": "Kebocoran API Key dan Webhook Secret",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "API key atau webhook secret berpotensi terbaca dari source code, file konfigurasi, atau log, lalu dipakai untuk memalsukan transaksi.\n\nLikelihood = 2 (Sedang): perlu akses internal, dan pengelolaan secret belum diverifikasi.\nImpact = 3 (Tinggi): integritas seluruh transaksi terancam.",
+                  "mitigation": "- Menggunakan secrets manager, jangan simpan di source code (ASVS v5.0.0-13.3.1).\n- Membatasi akses secret seminimal mungkin (ASVS v5.0.0-13.3.2).\n- Melakukan rotasi secret secara berkala.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1019,
+                  "score": "6"
+                },
+                {
+                  "id": "4658aa64-7ac6-4e94-b9a5-e689303a79ab",
+                  "title": "Pembanjiran Request Checkout",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Bot berpotensi membuat banyak pesanan Pending Payment sehingga stok, CPU, dan koneksi database terkuras.\n\nLikelihood = 2 (Sedang): perlu otomatisasi, dan pembatasan checkout tidak tercantum pada baseline.\nImpact = 3 (Tinggi): penjualan terhenti, terutama saat promosi.",
+                  "mitigation": "- Menerapkan rate limiting pada checkout (ASVS v5.0.0-2.4.1).\n- Membatasi jumlah pesanan tertunda per akun (ASVS v5.0.0-2.3.2).\n- Mebatalkan otomatis pesanan yang melewati batas waktu bayar.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1020,
+                  "score": "6"
+                },
+                {
+                  "id": "3e54bddb-934e-4e07-89f4-9bfd87f669f1",
+                  "title": "Perubahan Status Pembayaran Tanpa Wewenang",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Pelanggan atau staf berpotensi memanggil fungsi ubah status pembayaran atau refund yang berada di luar kewenangannya.\n\nLikelihood = 2 (Sedang): matriks hak akses untuk status pembayaran dan refund belum formal.\nImpact = 3 (Tinggi): pesanan dapat ditandai lunas atau dana dikembalikan tanpa persetujuan.",
+                  "mitigation": "- Memeriksa izin pada setiap fungsi (ASVS v5.0.0-8.2.1).\n- Menerapkn otorisasi di server (ASVS v5.0.0-8.3.1).\n- Melakukan dokumentasi role yang boleh melakukan refund.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1021,
+                  "score": "6"
+                }
+              ],
+              "hasOpenThreats": true,
+              "threatFrequency": {
+                "spoofing": 1,
+                "tampering": 1,
+                "repudiation": 1,
+                "informationDisclosure": 1,
+                "denialOfService": 1,
+                "elevationOfPrivilege": 1
+              }
             }
           },
           {
@@ -1081,8 +1342,8 @@
                 "text": "4.0 \nPemrosesan \nPengiriman"
               },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               }
             },
@@ -1179,8 +1440,95 @@
               "isTrustBoundary": false,
               "outOfScope": false,
               "reasonOutOfScope": "",
-              "threats": [],
-              "hasOpenThreats": false
+              "threats": [
+                {
+                  "id": "56f24e78-a876-4469-ae28-ca6929d7e6d5",
+                  "title": "Pemalsuan Respons Penyedia Ekspedisi",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Spoofing",
+                  "description": "Penyerang berpotensi menyamar sebagai API ekspedisi dan mengirim nomor resi atau status pengiriman palsu kepada sistem NusaMart.\n\nLikelihood = 1 (Rendah): perlu menguasai jalur komunikasi atau kredensial integrasi.\nImpact = 2 (Sedang): status pada sebagian pesanan menjadi salah.",
+                  "mitigation": "- Melakukan validasi sertifikat TLS penyedia (ASVS v5.0.0-12.3.2).\n- Autentikasi komunikasi antar layanan (ASVS v5.0.0-13.2.1).\n- Cocokkan nomor resi dengan pesanan yang benar.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1022,
+                  "score": "2"
+                },
+                {
+                  "id": "31cfd59c-9d70-4323-8401-777ab435b1f9",
+                  "title": "Perubahan Alamat Penerima atau Nomor Resi",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Akun staf yang disalahgunakan berpotensi mengubah alamat penerima atau nomor resi setelah pesanan dibayar, sehingga paket salah kirim.\n\nLikelihood = 2 (Sedang): perlu akun staf, dan staf belum menggunakan MFA (SEC-04).\nImpact = 2 (Sedang): sebagian pelanggan terdampak.",
+                  "mitigation": "- Membatasi field yang dapat diubah staf (ASVS v5.0.0-8.2.3).\n- Kunci alamat setelah pengiriman diproses (ASVS v5.0.0-2.3.1).\n- Mencatat setiap perubahan alamat dan resi.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1023,
+                  "score": "4"
+                },
+                {
+                  "id": "35b47c13-5cb2-4653-9408-8137806fdd2f",
+                  "title": "Penyangkalan Pemrosesan Pengiriman",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Staf berpotensi menyangkal telah memproses atau mengubah pengiriman karena tindakannya tidak dapat ditelusuri.\n\nLikelihood = 2 (Sedang): yang diketahui dicatat adalah perubahan status order (SEC-11), dan log hanya disimpan 14 hari (SEC-12).\nImpact = 2 (Sedang): sengketa pada sebagian pesanan.",
+                  "mitigation": "- Mencatat pelaku, waktu, dan tindakan pengiriman (ASVS v5.0.0-16.2.1).\n- Lindungi log dari perubahan (ASVS v5.0.0-16.4.2).\n- Tetapkan jadwal review log.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1024,
+                  "score": "4"
+                },
+                {
+                  "id": "32eddd8d-c816-4932-8410-70d030726a03",
+                  "title": "Paparan Data Penerima",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "Nama, nomor telepon, dan alamat penerima berpotensi terpapar melalui log atau pengiriman data berlebihan ke pihak luar.\n\nLikelihood = 2 (Sedang): perlu akses ke log atau integrasi, dan klasifikasi data belum tersedia.\nImpact = 2 (Sedang): data sebagian pelanggan terpapar.",
+                  "mitigation": "- Hanya mengirim data yang diperlukan (ASVS v5.0.0-14.2.6).\n- Samarkan data pribadi pada log (ASVS v5.0.0-16.2.5).\n- Tetapkan ketentuan perlindungan data dengan penyedia ekspedisi.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1025,
+                  "score": "4"
+                },
+                {
+                  "id": "ece20461-8d54-4a75-870d-783def2dfb6b",
+                  "title": "Gangguan Layanan API Ekspedisi",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "API ekspedisi yang tidak tersedia atau membatasi permintaan berpotensi membuat pengiriman menumpuk dan terlambat.\n\nLikelihood = 2 (Sedang): bergantung pada layanan luar yang tidak dikendalikan NusaMart.\nImpact = 2 (Sedang): proses pengiriman tertunda, sedangkan checkout tetap berjalan.",
+                  "mitigation": "- Menjaga status pesanan tetap konsisten saat panggilan gagal (ASVS v5.0.0-2.3.3).\n- Menggunakan antrean dan pengiriman ulang otomatis.\n- Atur timeout dan pantau kegagalan API.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1026,
+                  "score": "4"
+                },
+                {
+                  "id": "714a7841-0ece-41dc-a699-13b8e00c4528",
+                  "title": "Pemrosesan Pengiriman Tanpa Wewenang",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Pelanggan atau pihak tidak berwenang berpotensi memanggil endpoint pemrosesan pengiriman secara langsung.\n\nLikelihood = 2 (Sedang): otorisasi pada seluruh endpoint belum diverifikasi.\nImpact = 3 (Tinggi): pesanan dapat dikirim tanpa persetujuan staf, termasuk yang belum sah.",
+                  "mitigation": "- Memeriksa izin setiap fungsi (ASVS v5.0.0-8.2.1).\n- Menerapkan otorisasi di server (ASVS v5.0.0-8.3.1).\n- Proses hanya pesanan berstatus sudah dibayar (ASVS v5.0.0-2.3.1).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1027,
+                  "score": "6"
+                }
+              ],
+              "hasOpenThreats": true,
+              "threatFrequency": {
+                "spoofing": 1,
+                "tampering": 1,
+                "repudiation": 1,
+                "informationDisclosure": 1,
+                "denialOfService": 1,
+                "elevationOfPrivilege": 1
+              }
             }
           },
           {
@@ -6566,6 +6914,6 @@
     ],
     "diagramTop": 2,
     "reviewer": "",
-    "threatTop": 1000
+    "threatTop": 1027
   }
 }
